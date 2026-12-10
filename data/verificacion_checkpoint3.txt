@@ -1,0 +1,14 @@
+[OK]    manifest.csv tiene las particiones ['test', 'train', 'val']
+[OK]    Ninguna imagen (sha256) aparece en dos particiones
+[OK]    Todos los archivos del manifest existen (361 filas)
+[OK]    MVTec: 58 piezas buenas en train para entrenar el autoencoder
+[OK]    C-MAPSS: en cada motor, train < val < test en el tiempo (sin fuga temporal)
+        motores: 100 | filas por particion: {'test': 3091, 'train': 14440, 'val': 3100}
+[OK]    C-MAPSS train: RUL con tope 125 (max = 125)
+[OK]    C-MAPSS val: RUL con tope 125 (max = 108)
+[OK]    C-MAPSS test: RUL con tope 125 (max = 53)
+[OK]    Normalizacion: media de train ~ 0 (max |media| = 1.09e-11), ajustada con train
+[OK]    Tamano de data/: 173.2 MB (limite 300 MB)
+[OK]    Semilla registrada: SEED = 42
+
+RESULTADO: CHECKPOINT 3 CUMPLIDO

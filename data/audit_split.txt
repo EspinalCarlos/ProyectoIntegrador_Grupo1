@@ -1,0 +1,8 @@
+MVTec: 0 imagenes duplicadas entre particiones ni dentro de cada particion (hash sha256)
+C-MAPSS: particion cronologica estricta por motor (70/15/15 de ciclos, en orden)
+C-MAPSS: motores en train/val/test = 100/100/100
+C-MAPSS: filas train/val/test = 14440/3100/3091
+C-MAPSS: sensores usados = 17 de 24
+Tamano total de data/: 173.2 MB (limite 300 MB)
+SEED = 42
+Estado: OK
