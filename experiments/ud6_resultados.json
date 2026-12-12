@@ -1,0 +1,41 @@
+{
+  "modo": "multiclase",
+  "clases": [
+    "bent",
+    "broken_large",
+    "broken_small",
+    "color",
+    "contamination",
+    "flip",
+    "good",
+    "manipulated_front",
+    "scratch",
+    "scratch_head",
+    "scratch_neck",
+    "thread_side",
+    "thread_top"
+  ],
+  "n_imagenes": {
+    "train": 250,
+    "val": 54,
+    "test": 54
+  },
+  "seed": 42,
+  "epocas": 100,
+  "mejor_epoca": 78,
+  "lr": 0.001,
+  "batch": 16,
+  "params_total": 701853,
+  "params_entrenables": 701853,
+  "pct_entrenables": 100.0,
+  "tiempo_total_s": 216.4,
+  "tiempo_por_epoca_s": 2.164,
+  "val": {
+    "macro_f1": 0.5063,
+    "acc": 0.5185
+  },
+  "test": {
+    "macro_f1": 0.4805,
+    "acc": 0.4815
+  }
+}

@@ -1,0 +1,2 @@
+Unidad,Modelo,Params_Entrenables,Pct_Params_Entrenables,Tiempo_Entreno_s,Tiempo_Epoca_s,Metrica_Test_Nombre,Metrica_Test_Valor
+UD6_Vision,CNN_Propia,701853,100.0,216.4,2.164,Macro_F1_multiclase,0.4805
