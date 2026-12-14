@@ -1,3 +1,5 @@
+import logging
+
 from backend.services.ud6_cnn import run_ud6_cnn
 
 from backend.services.inference import (
@@ -11,10 +13,14 @@ from backend.services.inference import (
 from backend.services.fusion import fusion_tardia
 
 from backend.validators import (
+    validar_archivo,
     validar_imagen,
     validar_csv,
     validar_modelos
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 class RNAPBackendService:
@@ -28,6 +34,65 @@ class RNAPBackendService:
         self.w_visual = w_visual
         self.w_seq = w_seq
 
+    # REGISTRO DE ERRORES
+
+    def registrar_error(self, nombre, error, errores):
+
+        errores[nombre] = {
+            "tipo": type(error).__name__,
+            "mensaje": str(error)
+        }
+
+        logger.warning(
+            "Error en %s: %s",
+            nombre,
+            str(error)
+        )
+
+    # EJECUCION SEGURA DE MODELOS
+
+    def ejecutar_modelo(
+        self,
+        nombre,
+        funcion,
+        errores,
+        *args,
+        **kwargs
+    ):
+
+        try:
+
+            resultado = funcion(*args, **kwargs)
+
+            if not isinstance(resultado, dict):
+
+                raise RuntimeError(
+                    "El modelo devolvio un resultado invalido."
+                )
+
+            if resultado.get("estado") != "OK":
+
+                raise RuntimeError(
+                    resultado.get(
+                        "mensaje",
+                        "El modelo no completo la prediccion."
+                    )
+                )
+
+            return resultado
+
+        except Exception as error:
+
+            self.registrar_error(
+                nombre,
+                error,
+                errores
+            )
+
+            return None
+
+    # ORQUESTADOR PRINCIPAL
+
     def predict_multimodal(
         self,
         image_tensor=None,
@@ -37,6 +102,8 @@ class RNAPBackendService:
         modelo_visual="transfer",
         modelo_secuencial="rnn"
     ):
+
+        errores = {}
 
         # VALIDACION DE ENTRADAS
 
@@ -56,20 +123,57 @@ class RNAPBackendService:
 
             validar_imagen(image_tensor)
 
+        checkpoint = None
+
         if seq_window is not None:
 
-            _, checkpoint = cargar_modelo_rul(
-                modelo_secuencial
-            )
+            ruta = validar_archivo(seq_window)
 
-            motor = validar_csv(
-                archivo_csv=seq_window,
-                features=checkpoint["features"],
-                ventana=checkpoint["window"],
-                motor=motor
-            )
+            if ruta.suffix.lower() != ".csv":
 
-        # RESULTADOS DE LOS MODELOS
+                raise ValueError(
+                    "El archivo debe tener extension CSV."
+                )
+
+            arquitecturas = [modelo_secuencial]
+
+            arquitecturas += [
+                nombre
+                for nombre in ["rnn", "lstm", "gru"]
+                if nombre != modelo_secuencial
+            ]
+
+            # BUSCAR UN CHECKPOINT DISPONIBLE
+            # PARA VALIDAR LOS DATOS SECUENCIALES
+
+            for arquitectura in arquitecturas:
+
+                try:
+
+                    _, checkpoint = cargar_modelo_rul(
+                        arquitectura
+                    )
+
+                    break
+
+                except Exception as error:
+
+                    self.registrar_error(
+                        arquitectura,
+                        error,
+                        errores
+                    )
+
+            if checkpoint is not None:
+
+                motor = validar_csv(
+                    archivo_csv=seq_window,
+                    features=checkpoint["features"],
+                    ventana=checkpoint["window"],
+                    motor=motor
+                )
+
+        # INICIALIZACION DE RESULTADOS
 
         r6 = None
         r7_transfer = None
@@ -85,19 +189,31 @@ class RNAPBackendService:
 
         if image_tensor is not None:
 
-            r6 = run_ud6_cnn(
+            r6 = self.ejecutar_modelo(
+                "cnn",
+                run_ud6_cnn,
+                errores,
                 image_tensor
             )
 
-            r7_transfer = run_ud7_transfer(
+            r7_transfer = self.ejecutar_modelo(
+                "transfer",
+                run_ud7_transfer,
+                errores,
                 image_tensor
             )
 
-            r7_lora = run_ud7_lora(
+            r7_lora = self.ejecutar_modelo(
+                "lora",
+                run_ud7_lora,
+                errores,
                 image_tensor
             )
 
-            r8 = run_ud8_vae(
+            r8 = self.ejecutar_modelo(
+                "vae",
+                run_ud8_vae,
+                errores,
                 image_tensor
             )
 
@@ -111,24 +227,61 @@ class RNAPBackendService:
 
         # UD9 - MODELOS SECUENCIALES
 
-        if seq_window is not None:
+        if seq_window is not None and checkpoint is not None:
 
-            for arquitectura in [
-                "rnn",
-                "lstm",
-                "gru"
-            ]:
+            for arquitectura in ["rnn", "lstm", "gru"]:
 
-                r9[arquitectura] = run_ud9_seq(
+                if arquitectura in errores:
+
+                    continue
+
+                resultado = self.ejecutar_modelo(
+                    arquitectura,
+                    run_ud9_seq,
+                    errores,
                     seq_window,
                     arquitectura=arquitectura,
                     motor=motor,
                     normalizado=normalizado
                 )
 
-            resultado_secuencial = r9[
+                if resultado is not None:
+
+                    r9[arquitectura] = resultado
+
+            resultado_secuencial = r9.get(
                 modelo_secuencial
-            ]
+            )
+
+        # CONTABILIZAR MODELOS EXITOSOS
+
+        resultados_visuales = {
+            "cnn": r6,
+            "transfer": r7_transfer,
+            "lora": r7_lora,
+            "vae": r8
+        }
+
+        modelos_exitosos = [
+            nombre
+            for nombre, resultado
+            in resultados_visuales.items()
+            if resultado is not None
+        ]
+
+        modelos_exitosos.extend(r9.keys())
+
+        modelos_solicitados = (
+            (4 if image_tensor is not None else 0)
+            + (3 if seq_window is not None else 0)
+        )
+
+        if not modelos_exitosos:
+
+            raise RuntimeError(
+                "Ningun modelo pudo completar el diagnostico. "
+                f"Errores: {errores}"
+            )
 
         # FUSION TARDIA
 
@@ -139,14 +292,46 @@ class RNAPBackendService:
             w_seq=self.w_seq
         )
 
-        # RESPUESTA PARA LA CAPA DE PRESENTACION
+        if (
+            image_tensor is not None
+            and seq_window is not None
+            and fusion["estado"] != "OK"
+        ):
+
+            fusion["motivo"] = (
+                "Uno o ambos modelos seleccionados "
+                "para la fusion no estan disponibles."
+            )
+
+        # ESTADO GENERAL DEL DIAGNOSTICO
+
+        if errores:
+
+            estado = "Parcial"
+
+        else:
+
+            estado = "OK"
+
+        # RESPUESTA FINAL
 
         return {
-            "estado": "OK",
+            "estado": estado,
+
             "ud6_cnn": r6,
             "ud7_transfer": r7_transfer,
             "ud7_lora": r7_lora,
             "ud8_latent_vae": r8,
             "ud9_sequences": r9,
-            "fusion_tardia": fusion
+
+            "fusion_tardia": fusion,
+
+            "resumen_ejecucion": {
+                "modelos_solicitados": modelos_solicitados,
+                "modelos_exitosos": len(modelos_exitosos),
+                "modelos_fallidos": len(errores),
+                "modelos_disponibles": modelos_exitosos
+            },
+
+            "errores": errores
         }
