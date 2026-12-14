@@ -1,0 +1,51 @@
+{
+  "seed": 42,
+  "variant": "transfer",
+  "backbone": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "classes": [
+    "bent",
+    "broken_large",
+    "broken_small",
+    "color",
+    "contamination",
+    "flip",
+    "good",
+    "manipulated_front",
+    "scratch",
+    "scratch_head",
+    "scratch_neck",
+    "thread_side",
+    "thread_top"
+  ],
+  "transform": {
+    "input_size": [
+      3,
+      224,
+      224
+    ],
+    "interpolation": "bicubic",
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "crop_pct": 0.9,
+    "crop_mode": "center"
+  },
+  "training_seconds": 135.933218366,
+  "total_parameters": 21670669,
+  "trainable_parameters": 21670669,
+  "trainable_pct": 100.0,
+  "epochs": 12,
+  "batch": 16,
+  "test": {
+    "loss": 0.8447993408750605,
+    "macro_f1": 0.657965367965368,
+    "accuracy": 0.6851851851851852
+  }
+}

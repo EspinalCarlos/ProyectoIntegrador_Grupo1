@@ -1,0 +1,10 @@
+{
+  "seed": 42,
+  "training_seconds": 53.296540607,
+  "threshold": 0.021102401521056892,
+  "normal_train_images": 58,
+  "test": {
+    "auroc": 0.5478424015009381,
+    "accuracy": 0.25925925925925924
+  }
+}

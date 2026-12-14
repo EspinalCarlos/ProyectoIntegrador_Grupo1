@@ -1,0 +1,18 @@
+{
+  "seed": 42,
+  "training_seconds": 16.237427744999877,
+  "window": 15,
+  "total_parameters": 12913,
+  "trainable_parameters": 12913,
+  "trainable_pct": 100.0,
+  "windows": {
+    "train": 13040,
+    "val": 1700,
+    "test": 1691
+  },
+  "test": {
+    "loss": 1177.0270834806981,
+    "rmse": 34.30782831192756,
+    "mae": 33.59762534553803
+  }
+}
