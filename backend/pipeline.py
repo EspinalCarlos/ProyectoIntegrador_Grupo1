@@ -4,10 +4,17 @@ from backend.services.inference import (
     run_ud7_transfer,
     run_ud7_lora,
     run_ud8_vae,
-    run_ud9_seq
+    run_ud9_seq,
+    cargar_modelo_rul
 )
 
 from backend.services.fusion import fusion_tardia
+
+from backend.validators import (
+    validar_imagen,
+    validar_csv,
+    validar_modelos
+)
 
 
 class RNAPBackendService:
@@ -31,11 +38,36 @@ class RNAPBackendService:
         modelo_secuencial="rnn"
     ):
 
-        if modelo_visual not in ["transfer", "lora"]:
-            raise ValueError("Modelo visual no valido")
+        # VALIDACION DE ENTRADAS
 
-        if modelo_secuencial not in ["rnn", "lstm", "gru"]:
-            raise ValueError("Modelo secuencial no valido")
+        if image_tensor is None and seq_window is None:
+
+            raise ValueError(
+                "Debe proporcionar una imagen "
+                "o un archivo CSV."
+            )
+
+        validar_modelos(
+            modelo_visual,
+            modelo_secuencial
+        )
+
+        if image_tensor is not None:
+
+            validar_imagen(image_tensor)
+
+        if seq_window is not None:
+
+            _, checkpoint = cargar_modelo_rul(
+                modelo_secuencial
+            )
+
+            motor = validar_csv(
+                archivo_csv=seq_window,
+                features=checkpoint["features"],
+                ventana=checkpoint["window"],
+                motor=motor
+            )
 
         # RESULTADOS DE LOS MODELOS
 
@@ -110,12 +142,7 @@ class RNAPBackendService:
         # RESPUESTA PARA LA CAPA DE PRESENTACION
 
         return {
-            "estado": (
-                "OK"
-                if image_tensor is not None
-                or seq_window is not None
-                else "Sin datos"
-            ),
+            "estado": "OK",
             "ud6_cnn": r6,
             "ud7_transfer": r7_transfer,
             "ud7_lora": r7_lora,
