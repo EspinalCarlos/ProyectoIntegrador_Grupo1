@@ -1,8 +1,8 @@
-model,macro_f1,accuracy,trainable_pct,training_seconds,source,loss,auroc,rmse,mae
-ud6_cnn,0.4805,0.4815,100.0,216.4,Existing project UD6 results,,,,
-ud7_transfer,0.657965367965368,0.6851851851851852,100.0,135.933218366,Colab run,0.8447993408750605,,,
-ud7_lora,0.3808952855511559,0.42592592592592593,0.6986211418801977,129.52754448299993,Colab run,1.3214541717811867,,,
-ud8_vae,,0.25925925925925924,,53.296540607,Colab run,,0.5478424015009381,,
-ud9_rnn,,,100.0,15.607485272000076,Colab run,735.3451915350855,,27.11724896694142,24.154123900699446
-ud9_lstm,,,100.0,16.237427744999877,Colab run,1177.0270834806981,,34.30782831192756,33.59762534553803
-ud9_gru,,,100.0,15.466080935000036,Colab run,1082.2467523769228,,32.89751893953285,31.83807049979831
+unidad,model,descripcion,total_params,trainable_params,trainable_pct,epochs,training_seconds,seconds_per_epoch,macro_f1,accuracy,source,loss,auroc,rmse,mae
+UD6,ud6_cnn,CNN residual propia desde cero,701853,701853,100.0,100,216.4,2.164,0.4805,0.4815,experiments/ud6_resultados.json,,,,
+UD7,ud7_transfer,ViT-Small full fine-tuning (descongelacion gradual),21670669,21670669,100.0,12,135.93,11.328,0.658,0.6852,experiments/results/ud7_transfer/metrics.json,0.8448,,,
+UD7,ud7_lora,ViT-Small + LoRA r=8 en qkv,21823130,152461,0.6986,12,129.53,10.794,0.3809,0.4259,experiments/results/ud7_lora/metrics.json,1.3215,,,
+UD8,ud8_vae,ConvVAE entrenado solo con piezas sanas,284355,284355,100.0,30,53.3,1.777,,0.2593,experiments/results/ud8_vae/metrics.json,,0.5478,,
+UD9,ud9_rnn,"RNN simple, ventana 15 ciclos",3265,3265,100.0,25,15.61,0.624,,,experiments/results/ud9_rnn/metrics.json,735.3452,,27.1172,24.1541
+UD9,ud9_lstm,"LSTM, ventana 15 ciclos",12913,12913,100.0,25,16.24,0.649,,,experiments/results/ud9_lstm/metrics.json,1177.0271,,34.3078,33.5976
+UD9,ud9_gru,"GRU, ventana 15 ciclos",9697,9697,100.0,25,15.47,0.619,,,experiments/results/ud9_gru/metrics.json,1082.2468,,32.8975,31.8381
