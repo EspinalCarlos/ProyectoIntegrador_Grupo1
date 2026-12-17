@@ -8,6 +8,8 @@ Sistema de Deep Learning para el **diagnóstico predictivo de maquinaria y defec
 
 > Prototipo académico. Las predicciones pueden contener errores y no sustituyen una inspección industrial real.
 
+**Video de respaldo (demo sin cortes):** <https://drive.google.com/file/d/1ubjbYHKuK5YFeAODkjeRee8S9DyQGHBv/view?usp=sharing> · detalle en [`docs/video_respaldo.md`](docs/video_respaldo.md)
+
 ## Estructura del repositorio (3 capas)
 
 | Capa | Carpeta | Contenido |
